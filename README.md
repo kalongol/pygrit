@@ -58,6 +58,12 @@ pygrit                       # roda o test-lab do projeto atual
    engolidos e viravam `1 failed`, o que impedia interromper uma suíte travada
    (issue #11). No CLI, um `sys.exit(2)` em um teste portanto encerra o `pygrit`
    com código `2`, preservando a intenção do autor do teste.
+   `Summary` tem um contrato explícito: apenas `results` é entrada. `passed`,
+   `failed` e `failures` são derivados e não podem ser passados ao construtor
+   (isso levanta `TypeError`); antes a assinatura os aceitava e os zerava em
+   silêncio. Um item de `results` sem a chave `ok` levanta `ValueError` com a
+   posição inválida (issue #16).
+
 3. `pygrit.scripts.runner` é o CLI: imprime o resumo e sai com
    `0` (tudo passou) ou `1` ( algum falhou).
 
