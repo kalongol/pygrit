@@ -58,6 +58,9 @@ pygrit                       # roda o test-lab do projeto atual
    engolidos e viravam `1 failed`, o que impedia interromper uma suíte travada
    (issue #11). No CLI, um `sys.exit(2)` em um teste portanto encerra o `pygrit`
    com código `2`, preservando a intenção do autor do teste.
+   Casos `async` são aguardados mesmo quando `run()` é chamado de dentro de um
+   loop já ativo (Jupyter, ASGI): a corrotina roda em uma thread separada com
+   loop próprio, então o loop do chamador não é tocado (issue #15).
 3. `pygrit.scripts.runner` é o CLI: imprime o resumo e sai com
    `0` (tudo passou) ou `1` ( algum falhou).
 
