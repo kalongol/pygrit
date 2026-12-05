@@ -58,6 +58,17 @@ pygrit                       # roda o test-lab do projeto atual
    engolidos e viravam `1 failed`, o que impedia interromper uma suíte travada
    (issue #11). No CLI, um `sys.exit(2)` em um teste portanto encerra o `pygrit`
    com código `2`, preservando a intenção do autor do teste.
+   Cada caso pode ter um **timeout** (segundos). Configure com
+   `TestLab(cases, timeout=…)` ou com a variável de ambiente `PYGRIT_TIMEOUT`;
+   sem isso não há limite, mantendo o comportamento histórico. Um caso que
+   estoura o limite vira `TestTimeoutError` com o nome do teste e o limite na
+   mensagem, e o run continua no caso seguinte (issue #9).
+
+   ```python
+   lab = TestLab(cases, timeout=5)
+   summary = lab.run()   # caso travado vira falha, não trava o processo
+   ```
+
 3. `pygrit.scripts.runner` é o CLI: imprime o resumo e sai com
    `0` (tudo passou) ou `1` ( algum falhou).
 
