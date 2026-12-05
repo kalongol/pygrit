@@ -19,6 +19,7 @@ Ou, programmaticamente:
     print(summary.text)
 """
 
+from pygrit.all_tests import discover
 from pygrit.test_lab.lab import Summary, TestLab
 
 __all__ = ["TestLab", "Summary", "discover"]
