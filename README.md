@@ -24,6 +24,11 @@ pygrit                       # roda o test-lab do projeto atual
 1. `pygrit.all_tests.discover(root)` percorre um diretório e coleta callables
    de módulos `test_*.py` (funções e métodos de classe começando com
    `test_`). Zero dependências — usa apenas a biblioteca padrão.
+   Classes de teste são instanciadas **sem argumentos**. Se `__init__` exigir
+   parâmetros, o caso falha com `TestConstructionError` (subclasse de
+   `TypeError`) nomeando a classe e explicando o que fazer — antes era um
+   `TypeError` genérico reportado como falha comum, sem pista da causa
+   (issue #14).
 2. `pygrit.test_lab.TestLab` recebe esses casos e os executa, retornando um
    `Summary` (`.passed`, `.failed`, `.failures`, `.exit_code`).
 3. `pygrit.scripts.runner` é o CLI: imprime o resumo e sai com

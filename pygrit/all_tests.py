@@ -48,6 +48,43 @@ async def _maybe_await(value: object) -> object:
     return value
 
 
+class TestConstructionError(TypeError):
+    """A classe de teste não pôde ser instanciada sem argumentos.
+
+    ``discover()`` transforma cada método ``test_*`` de uma classe em um caso que
+    instancia a classe sem argumentos. Quando ``__init__`` exige parâmetros, o
+    ``TypeError`` resultante era indistinguível de uma falha de asserção: o
+    usuário via "1 failed" sem pista de que o problema era construção, e o corpo
+    do teste nunca rodava (issue #14).
+
+    Esta exceção carrega a classe e a mensagem original para que o relatório
+    diga o que aconteceu.
+    """
+
+    def __init__(self, cls: type, original: TypeError) -> None:
+        self.cls = cls
+        self.original = original
+        super().__init__(
+            f"não foi possível instanciar {cls.__name__} sem argumentos: {original}. "
+            "pygrit instancia classes de teste sem argumentos; use funções de "
+            "módulo, uma fábrica sem argumentos, ou passe instâncias prontas a "
+            "TestLab(cases)."
+        )
+
+
+def _instantiate(cls: type) -> object:
+    """Instancia ``cls`` sem argumentos, traduzindo ``TypeError`` em erro claro."""
+    try:
+        return cls()
+    except TestConstructionError:
+        raise
+    except TypeError as exc:
+        # Só é erro de construção quando a assinatura do __init__ recusa a
+        # chamada sem argumentos; um TypeError vindo de dentro do __init__ é
+        # código do usuário e deve continuar contando como falha do caso.
+        raise TestConstructionError(cls, exc) from exc
+
+
 def _class_case(cls: type, method_name: str) -> Callable[[], object]:
     """Cria um caso executável para um método de instância: instancia a classe,
     chama setUp (se existir), o método e tearDown (se existir, garantindo que
@@ -63,7 +100,7 @@ def _class_case(cls: type, method_name: str) -> Callable[[], object]:
 
     if needs_loop:
         async def case_async() -> object:
-            instance = cls()
+            instance = _instantiate(cls)
             try:
                 if setUp is not None:
                     await _maybe_await(instance.setUp())
@@ -74,7 +111,7 @@ def _class_case(cls: type, method_name: str) -> Callable[[], object]:
         case = case_async
     else:
         def case_sync() -> object:
-            instance = cls()
+            instance = _instantiate(cls)
             try:
                 if setUp is not None:
                     setUp(instance)
